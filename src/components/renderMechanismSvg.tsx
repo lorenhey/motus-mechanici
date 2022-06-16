@@ -559,12 +559,14 @@ export function renderMechanismElements(
       const p = mech.points[v.p1];
       if (!p) return;
       const s = toSvg(p);
+      const isScotchYoke = def.solver.type === 'SCOTCH_YOKE';
       const rectScale =
-        def.solver.type === 'RACK_PINION' || def.solver.type === 'SCOTCH_YOKE'
+        def.solver.type === 'RACK_PINION' || isScotchYoke
           ? scale
           : Math.min(1.25, Math.max(0.7, scale * 0.65));
-      const rw = v.width * rectScale;
-      const rh = v.height * rectScale;
+      const verticalYoke = isScotchYoke && mech.state['vertical'] === 1;
+      const rw = (verticalYoke ? v.height : v.width) * rectScale;
+      const rh = (verticalYoke ? v.width : v.height) * rectScale;
       elements.push(
         <rect
           key={`rect-${i}`}
@@ -572,7 +574,7 @@ export function renderMechanismElements(
           y={s.y - rh / 2}
           width={rw}
           height={rh}
-          fill="var(--svg-bg)"
+          fill={isScotchYoke ? 'none' : 'var(--svg-bg)'}
           stroke={stroke}
           strokeWidth="1.8"
         />

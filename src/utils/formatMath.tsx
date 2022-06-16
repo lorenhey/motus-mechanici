@@ -89,7 +89,21 @@ export function renderLatexNodes(src: string, keyPrefix = 'm'): React.ReactNode[
         i = body.nextIndex;
         nodes.push(
           <span className="math-sqrt" key={`${keyPrefix}-${k++}`}>
-            <span className="math-sqrt-sign" aria-hidden="true">√</span>
+            <svg
+              className="math-sqrt-sign"
+              viewBox="0 0 12 20"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M 1 11.5 L 4.5 18.5 L 11 0.8 L 12 0.8"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                strokeLinejoin="miter"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
             <span className="math-sqrt-body">{renderLatexNodes(body.content, `${keyPrefix}-r${k}`)}</span>
           </span>
         );

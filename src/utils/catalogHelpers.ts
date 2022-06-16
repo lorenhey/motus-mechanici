@@ -68,10 +68,10 @@ export function cleanDisplayTitle(raw: string): string {
 
   if (!collapsed) return 'Untitled Plate';
 
-  // Convert all-caps OCR headings to readable sentence/title case while keeping short acronyms
+  // Convert all-caps OCR headings to readable sentence case while preserving leading punctuation
   const letters = collapsed.replace(/[^A-Za-z]/g, '');
   if (letters.length > 4 && letters === letters.toUpperCase()) {
-    return collapsed.charAt(0).toUpperCase() + collapsed.slice(1).toLowerCase();
+    return collapsed.toLowerCase().replace(/[a-z]/, (c) => c.toUpperCase());
   }
   return collapsed;
 }
