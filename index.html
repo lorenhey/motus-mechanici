@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Motus Mechanici — Kinematic Atlas of Hiscox (1899)</title>
+    <title>motus-mechanici</title>
     <meta
       name="description"
-      content="Computational kinematic reconstructions of 1,476 historical mechanisms from Gardner D. Hiscox's Mechanical Movements, Powers, Devices, and Appliances (1899 / 1921)."
+      content="Solvers cinemáticos planos 2D y visor de catálogo de mecanismos basado en Gardner D. Hiscox (1899). / 2D planar kinematic solvers and mechanism catalog viewer based on Gardner D. Hiscox (1899)."
     />
     <script>
       (function () {
@@ -22,8 +22,12 @@
               : theme;
           document.documentElement.setAttribute('data-theme', resolved);
           document.documentElement.setAttribute('data-theme-pref', theme);
+          var storedLang = localStorage.getItem('motus-lang');
+          var lang = storedLang === 'en' ? 'en' : 'es';
+          document.documentElement.setAttribute('lang', lang);
         } catch (e) {
           document.documentElement.setAttribute('data-theme', 'light');
+          document.documentElement.setAttribute('lang', 'es');
         }
       })();
     </script>

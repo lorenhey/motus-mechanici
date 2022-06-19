@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Mechanism } from '../engine/Mechanism';
 import type { MechanismDefinition, Parameter } from '../engine/types';
+import { useLang } from '../i18n';
 import LiveMath from './LiveMath';
 import { computeViewport, renderMechanismElements } from './renderMechanismSvg';
 import { formatNumber } from '../utils/catalogHelpers';
@@ -20,6 +21,7 @@ function getSliderBounds(p: Parameter): { min: number; max: number; step: number
 }
 
 export default function MechanismViewer({ def }: MechanismViewerProps) {
+  const { lang } = useLang();
   const [mech] = useState<Mechanism>(() => new Mechanism(def));
   const [, setTick] = useState(0);
   const animationRef = useRef<number>(0);
@@ -92,12 +94,20 @@ export default function MechanismViewer({ def }: MechanismViewerProps) {
 
   if (!hasVisuals) {
     return (
-      <section className="viewer-section" aria-label="Diagram status">
+      <section
+        className="viewer-section"
+        aria-label={lang === 'es' ? 'Estado del diagrama' : 'Diagram status'}
+      >
         <div className="archival-plate-notice">
-          <p className="archival-plate-title">No kinematic simulation available for this plate</p>
+          <p className="archival-plate-title">
+            {lang === 'es'
+              ? 'Sin simulación cinemática disponible para esta lámina'
+              : 'No kinematic simulation available for this plate'}
+          </p>
           <p className="muted">
-            This entry is classified as non-kinematic or illustrative only in the corpus. Refer to
-            Hiscox&apos;s original description and archival scan link for the engraved figure.
+            {lang === 'es'
+              ? 'Esta entrada está clasificada como no cinemática o solo ilustrativa en el corpus. Consultar la descripción original de Hiscox y el enlace al escaneo de archivo para ver la figura grabada.'
+              : "This entry is classified as non-kinematic or illustrative only in the corpus. Refer to Hiscox's original description and archival scan link for the engraved figure."}
           </p>
         </div>
       </section>
@@ -105,14 +115,21 @@ export default function MechanismViewer({ def }: MechanismViewerProps) {
   }
 
   return (
-    <section className="viewer-section" aria-label="Interactive kinematic simulation">
+    <section
+      className="viewer-section"
+      aria-label={lang === 'es' ? 'Simulación cinemática interactiva' : 'Interactive kinematic simulation'}
+    >
       <div className={`canvas-frame ${!isPlaying ? 'canvas-frame--interactive' : ''}`}>
         <svg
           ref={svgRef}
           viewBox="0 0 400 300"
           className="viewer-svg"
           role="img"
-          aria-label={`Interactive simulation of ${def.title}`}
+          aria-label={
+            lang === 'es'
+              ? `Simulación interactiva de ${def.title}`
+              : `Interactive simulation of ${def.title}`
+          }
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
@@ -125,17 +142,31 @@ export default function MechanismViewer({ def }: MechanismViewerProps) {
       <div className="viewer-toolbar">
         <div className="viewer-buttons">
           <button type="button" className="btn btn--primary" onClick={() => setIsPlaying(!isPlaying)}>
-            {isPlaying ? 'Pause' : 'Play'}
+            {isPlaying
+              ? lang === 'es'
+                ? 'Pausar'
+                : 'Pause'
+              : lang === 'es'
+                ? 'Reproducir'
+                : 'Play'}
           </button>
           <button type="button" className="btn" onClick={handleReset}>
-            Reset
+            {lang === 'es' ? 'Reiniciar' : 'Reset'}
           </button>
         </div>
         <span className="viewer-hint">
           {!mech.valid ? (
-            <span className="status-invalid">Geometrically invalid configuration</span>
+            <span className="status-invalid">
+              {lang === 'es'
+                ? 'Configuración geométricamente inválida'
+                : 'Geometrically invalid configuration'}
+            </span>
           ) : isPlaying ? (
-            'Pause to drag input link manually'
+            lang === 'es'
+              ? 'Pausar para arrastrar el eslabón de entrada manualmente'
+              : 'Pause to drag input link manually'
+          ) : lang === 'es' ? (
+            'Arrastrar dentro del marco para ajustar el ángulo de entrada'
           ) : (
             'Drag inside frame to scrub input angle'
           )}
@@ -144,7 +175,7 @@ export default function MechanismViewer({ def }: MechanismViewerProps) {
 
       {def.parameters.length > 0 && (
         <fieldset className="spec-fieldset">
-          <legend>Parameters</legend>
+          <legend>{lang === 'es' ? 'Parámetros' : 'Parameters'}</legend>
           <div className="param-list">
             {def.parameters.map((p) => {
               const value = mech.state[p.id] ?? p.value;
@@ -194,7 +225,7 @@ export default function MechanismViewer({ def }: MechanismViewerProps) {
 
       {def.equations && def.equations.length > 0 && (
         <div className="equations-section">
-          <h3>Governing Equations</h3>
+          <h3>{lang === 'es' ? 'Ecuaciones de gobierno' : 'Governing Equations'}</h3>
           {def.equations.map((eq, i) => (
             <LiveMath key={i} equation={eq} state={mech.state} />
           ))}
@@ -203,14 +234,14 @@ export default function MechanismViewer({ def }: MechanismViewerProps) {
 
       {def.variables.length > 0 && (
         <div className="state-section">
-          <h3>Live Kinematic State</h3>
+          <h3>{lang === 'es' ? 'Estado cinemático en vivo' : 'Live Kinematic State'}</h3>
           <table className="data-table">
             <thead>
               <tr>
                 <th>Variable</th>
-                <th>Symbol</th>
-                <th className="num">Value</th>
-                <th>Unit</th>
+                <th>{lang === 'es' ? 'Símbolo' : 'Symbol'}</th>
+                <th className="num">{lang === 'es' ? 'Valor' : 'Value'}</th>
+                <th>{lang === 'es' ? 'Unidad' : 'Unit'}</th>
               </tr>
             </thead>
             <tbody>

@@ -2,6 +2,7 @@ import { useParams, Link } from 'react-router-dom';
 import catalog from '../data/catalog.json';
 import MechanismViewer from '../components/MechanismViewer';
 import type { MechanismDefinition } from '../engine/types';
+import { useLang } from '../i18n';
 import {
   cleanDisplayTitle,
   formatFidelity,
@@ -13,6 +14,7 @@ const ALL_MECHANISMS = catalog as unknown as MechanismDefinition[];
 
 export default function MechanismDetail() {
   const { id } = useParams();
+  const { lang } = useLang();
 
   const index = ALL_MECHANISMS.findIndex((e) => e.id === id);
   const entry = index >= 0 ? ALL_MECHANISMS[index] : undefined;
@@ -20,9 +22,13 @@ export default function MechanismDetail() {
   if (!entry) {
     return (
       <div className="detail-shell">
-        <p className="detail-not-found">Plate not found: {id ?? 'unknown'}.</p>
+        <p className="detail-not-found">
+          {lang === 'es'
+            ? `Lámina no encontrada: ${id ?? 'desconocida'}.`
+            : `Plate not found: ${id ?? 'unknown'}.`}
+        </p>
         <Link to="/" className="back-link">
-          ← Return to plate index
+          {lang === 'es' ? '← Volver al índice de láminas' : '← Return to plate index'}
         </Link>
       </div>
     );
@@ -31,13 +37,13 @@ export default function MechanismDetail() {
   const prevEntry = index > 0 ? ALL_MECHANISMS[index - 1] : null;
   const nextEntry = index < ALL_MECHANISMS.length - 1 ? ALL_MECHANISMS[index + 1] : null;
   const animated = hasKinematicModel(entry);
-  const displayTitle = cleanDisplayTitle(entry.title);
+  const displayTitle = cleanDisplayTitle(entry.title, lang);
 
   return (
     <article className="detail-shell">
       <div className="detail-top-nav">
         <Link to="/" className="back-link">
-          ← Return to plate index
+          {lang === 'es' ? '← Volver al índice de láminas' : '← Return to plate index'}
         </Link>
         <div className="detail-seq-links mono">
           {prevEntry && (
@@ -55,14 +61,14 @@ export default function MechanismDetail() {
           <span className="detail-id mono">{entry.id}</span>
         </div>
         <p className="detail-citation">
-          Source: Gardner D. Hiscox ({entry.source.edition})
+          {lang === 'es' ? 'Fuente' : 'Source'}: Gardner D. Hiscox ({entry.source.edition})
           {entry.source.page > 0 ? `, p. ${entry.source.page}` : ''}
           {entry.source.figureNumber ? `, Fig. ${entry.source.figureNumber}` : ''}
           {entry.source.url && (
             <>
               {' · '}
               <a href={entry.source.url} target="_blank" rel="noreferrer">
-                Internet Archive scan
+                {lang === 'es' ? 'Escaneo en Internet Archive' : 'Internet Archive scan'}
               </a>
             </>
           )}
@@ -76,36 +82,51 @@ export default function MechanismDetail() {
 
         <div className="detail-notes">
           <section className="note-section">
-            <h3>Original Text</h3>
+            <h3>{lang === 'es' ? 'Texto original' : 'Original Text'}</h3>
             {entry.source.originalTitle &&
               entry.source.originalTitle.trim() !== displayTitle && (
                 <p className="original-heading">{entry.source.originalTitle.replace(/\s+/g, ' ').trim()}</p>
               )}
             <p className="original-description">
-              {entry.source.originalDescription || 'No original description recorded.'}
+              {entry.source.originalDescription ||
+                (lang === 'es'
+                  ? 'No se registró descripción original.'
+                  : 'No original description recorded.')}
             </p>
           </section>
 
           <section className="note-section">
-            <h3>Classification</h3>
+            <h3>{lang === 'es' ? 'Clasificación' : 'Classification'}</h3>
             <dl className="meta-list">
               <div>
-                <dt>Fidelity</dt>
-                <dd>{formatFidelity(entry.fidelity)}</dd>
+                <dt>{lang === 'es' ? 'Fidelidad' : 'Fidelity'}</dt>
+                <dd>{formatFidelity(entry.fidelity, lang)}</dd>
               </div>
               <div>
-                <dt>Kinematic model</dt>
-                <dd>{animated ? getSolverLabel(entry.solver.type) : 'None (non-kinematic)'}</dd>
+                <dt>{lang === 'es' ? 'Modelo cinemático' : 'Kinematic model'}</dt>
+                <dd>
+                  {animated
+                    ? getSolverLabel(entry.solver.type, lang)
+                    : lang === 'es'
+                      ? 'Ninguno (no cinemático)'
+                      : 'None (non-kinematic)'}
+                </dd>
               </div>
               <div>
-                <dt>Degrees of freedom</dt>
+                <dt>{lang === 'es' ? 'Grados de libertad' : 'Degrees of freedom'}</dt>
                 <dd className={animated && entry.degreesOfFreedom > 0 ? 'mono' : undefined}>
-                  {!animated ? '—' : entry.degreesOfFreedom > 0 ? entry.degreesOfFreedom : 'Unknown'}
+                  {!animated
+                    ? '—'
+                    : entry.degreesOfFreedom > 0
+                      ? entry.degreesOfFreedom
+                      : lang === 'es'
+                        ? 'Desconocido'
+                        : 'Unknown'}
                 </dd>
               </div>
               {entry.source.figureNumber && (
                 <div>
-                  <dt>Hiscox figure</dt>
+                  <dt>{lang === 'es' ? 'Figura de Hiscox' : 'Hiscox figure'}</dt>
                   <dd className="mono">{entry.source.figureNumber}</dd>
                 </div>
               )}
@@ -114,7 +135,7 @@ export default function MechanismDetail() {
 
           {entry.assumptions && entry.assumptions.length > 0 && (
             <section className="note-section">
-              <h3>Modeling Assumptions</h3>
+              <h3>{lang === 'es' ? 'Supuestos de modelado' : 'Modeling Assumptions'}</h3>
               <ul className="assumptions-list">
                 {entry.assumptions.map((a, i) => (
                   <li key={i}>{a}</li>
@@ -125,18 +146,21 @@ export default function MechanismDetail() {
         </div>
       </div>
 
-      <nav className="detail-bottom-nav" aria-label="Adjacent plates">
+      <nav
+        className="detail-bottom-nav"
+        aria-label={lang === 'es' ? 'Láminas adyacentes' : 'Adjacent plates'}
+      >
         <div>
           {prevEntry && (
             <Link to={`/mechanisms/${prevEntry.id}`}>
-              ← {prevEntry.id}: {cleanDisplayTitle(prevEntry.title)}
+              ← {prevEntry.id}: {cleanDisplayTitle(prevEntry.title, lang)}
             </Link>
           )}
         </div>
         <div>
           {nextEntry && (
             <Link to={`/mechanisms/${nextEntry.id}`}>
-              {nextEntry.id}: {cleanDisplayTitle(nextEntry.title)} →
+              {nextEntry.id}: {cleanDisplayTitle(nextEntry.title, lang)} →
             </Link>
           )}
         </div>

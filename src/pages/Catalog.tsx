@@ -3,9 +3,11 @@ import { Link } from 'react-router-dom';
 import catalog from '../data/catalog.json';
 import MechanismThumbnail from '../components/MechanismThumbnail';
 import type { MechanismDefinition } from '../engine/types';
+import { useLang } from '../i18n';
 import {
   SOLVER_LIST,
   cleanDisplayTitle,
+  getSolverLabel,
   getSolverShortLabel,
   hasKinematicModel,
   type CatalogFilter,
@@ -56,6 +58,7 @@ const CORPUS_COUNTS = (() => {
 })();
 
 export default function Catalog() {
+  const { lang } = useLang();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedFilter, setSelectedFilter] = useState<CatalogFilter>('ANIMATED');
   const [page, setPage] = useState(1);
@@ -111,12 +114,18 @@ export default function Catalog() {
 
   const activeFilterLabel =
     selectedFilter === 'ANIMATED'
-      ? `All animated (${CORPUS_COUNTS.animated})`
+      ? lang === 'es'
+        ? `Todos los animados (${CORPUS_COUNTS.animated})`
+        : `All animated (${CORPUS_COUNTS.animated})`
       : selectedFilter === 'ALL'
-        ? `Complete corpus (${CORPUS_COUNTS.total})`
+        ? lang === 'es'
+          ? `Corpus completo (${CORPUS_COUNTS.total})`
+          : `Complete corpus (${CORPUS_COUNTS.total})`
         : selectedFilter === 'NON_KINEMATIC'
-          ? `Illustrative & static (${CORPUS_COUNTS.nonKinematic})`
-          : `${SOLVER_LIST.find((s) => s.type === selectedFilter)?.label ?? selectedFilter} (${CORPUS_COUNTS.bySolver[selectedFilter]})`;
+          ? lang === 'es'
+            ? `Ilustrativos y estáticos (${CORPUS_COUNTS.nonKinematic})`
+            : `Illustrative & static (${CORPUS_COUNTS.nonKinematic})`
+          : `${getSolverLabel(selectedFilter, lang)} (${CORPUS_COUNTS.bySolver[selectedFilter]})`;
 
   const handleFilterChange = (next: CatalogFilter) => {
     setSelectedFilter(next);
@@ -138,15 +147,25 @@ export default function Catalog() {
 
   const renderPagination = (position: 'top' | 'bottom') => {
     if (totalPages <= 1 && position === 'bottom') return null;
+    const posLabel =
+      lang === 'es'
+        ? position === 'top'
+          ? 'superior'
+          : 'inferior'
+        : position;
     return (
       <nav
         className={`pagination-bar pagination-bar--${position}`}
-        aria-label={`Pagination (${position})`}
+        aria-label={lang === 'es' ? `Paginación (${posLabel})` : `Pagination (${position})`}
       >
         <span className="pagination-summary mono">
           {filtered.length === 0
-            ? '0 plates'
-            : `Plates ${rangeStart}–${rangeEnd} of ${filtered.length}`}
+            ? lang === 'es'
+              ? '0 láminas'
+              : '0 plates'
+            : lang === 'es'
+              ? `Láminas ${rangeStart}–${rangeEnd} de ${filtered.length}`
+              : `Plates ${rangeStart}–${rangeEnd} of ${filtered.length}`}
         </span>
         {totalPages > 1 && (
           <div className="pagination-controls">
@@ -156,10 +175,10 @@ export default function Catalog() {
               onClick={() => goToPage(Math.max(1, currentPage - 1))}
               disabled={currentPage <= 1}
             >
-              ← Previous
+              {lang === 'es' ? '← Anterior' : '← Previous'}
             </button>
             <span className="pagination-page mono">
-              Page {currentPage} / {totalPages}
+              {lang === 'es' ? `Página ${currentPage} / ${totalPages}` : `Page ${currentPage} / ${totalPages}`}
             </span>
             <button
               type="button"
@@ -167,7 +186,7 @@ export default function Catalog() {
               onClick={() => goToPage(Math.min(totalPages, currentPage + 1))}
               disabled={currentPage >= totalPages}
             >
-              Next →
+              {lang === 'es' ? 'Siguiente →' : 'Next →'}
             </button>
           </div>
         )}
@@ -177,16 +196,19 @@ export default function Catalog() {
 
   return (
     <div className="catalog-layout">
-      <aside className="catalog-sidebar" aria-label="Catalog index and filters">
+      <aside
+        className="catalog-sidebar"
+        aria-label={lang === 'es' ? 'Índice del catálogo y filtros' : 'Catalog index and filters'}
+      >
         <div className="sidebar-block">
           <label htmlFor="plate-search" className="field-label">
-            Search plate, title, or text
+            {lang === 'es' ? 'Buscar lámina, título o texto' : 'Search plate, title, or text'}
           </label>
           <input
             id="plate-search"
             type="search"
             className="search-input"
-            placeholder="e.g. HISCOX-0113, gear, cam…"
+            placeholder={lang === 'es' ? 'ej. HISCOX-0113, gear, cam…' : 'e.g. HISCOX-0113, gear, cam…'}
             value={searchTerm}
             onChange={handleSearchChange}
           />
@@ -198,7 +220,7 @@ export default function Catalog() {
           onToggle={(e) => setIndexOpen((e.currentTarget as HTMLDetailsElement).open)}
         >
           <summary className="filter-summary">
-            <span>Mechanism Index</span>
+            <span>{lang === 'es' ? 'Índice de mecanismos' : 'Mechanism Index'}</span>
             <span className="filter-summary-current mono">{activeFilterLabel}</span>
           </summary>
           <ul className="filter-list">
@@ -209,7 +231,7 @@ export default function Catalog() {
                 aria-pressed={selectedFilter === 'ANIMATED'}
                 onClick={() => handleFilterChange('ANIMATED')}
               >
-                <span>All animated</span>
+                <span>{lang === 'es' ? 'Todos los animados' : 'All animated'}</span>
                 <span className="mono">{CORPUS_COUNTS.animated}</span>
               </button>
             </li>
@@ -220,7 +242,7 @@ export default function Catalog() {
                 aria-pressed={selectedFilter === 'ALL'}
                 onClick={() => handleFilterChange('ALL')}
               >
-                <span>Complete corpus</span>
+                <span>{lang === 'es' ? 'Corpus completo' : 'Complete corpus'}</span>
                 <span className="mono">{CORPUS_COUNTS.total}</span>
               </button>
             </li>
@@ -233,7 +255,7 @@ export default function Catalog() {
                   aria-pressed={selectedFilter === solver.type}
                   onClick={() => handleFilterChange(solver.type)}
                 >
-                  <span>{solver.label}</span>
+                  <span>{lang === 'es' ? solver.labelEs : solver.label}</span>
                   <span className="mono">{CORPUS_COUNTS.bySolver[solver.type]}</span>
                 </button>
               </li>
@@ -246,7 +268,7 @@ export default function Catalog() {
                 aria-pressed={selectedFilter === 'NON_KINEMATIC'}
                 onClick={() => handleFilterChange('NON_KINEMATIC')}
               >
-                <span>Illustrative &amp; static</span>
+                <span>{lang === 'es' ? 'Ilustrativos y estáticos' : 'Illustrative & static'}</span>
                 <span className="mono">{CORPUS_COUNTS.nonKinematic}</span>
               </button>
             </li>
@@ -260,17 +282,27 @@ export default function Catalog() {
             aria-pressed={paused}
             onClick={() => setPaused((p) => !p)}
           >
-            {paused ? 'Resume all motion' : 'Pause all motion'}
+            {paused
+              ? lang === 'es'
+                ? 'Reanudar movimiento'
+                : 'Resume all motion'
+              : lang === 'es'
+                ? 'Pausar movimiento'
+                : 'Pause all motion'}
           </button>
         </div>
       </aside>
 
-      <section className="catalog-main" aria-label="Plate gallery">
+      <section className="catalog-main" aria-label={lang === 'es' ? 'Galería de láminas' : 'Plate gallery'}>
         {renderPagination('top')}
 
         {currentEntries.length === 0 ? (
           <div className="empty-state">
-            <p>No plates match the current filter and search term.</p>
+            <p>
+              {lang === 'es'
+                ? 'No hay láminas que coincidan con el filtro y la búsqueda actuales.'
+                : 'No plates match the current filter and search term.'}
+            </p>
             <button
               type="button"
               className="btn"
@@ -280,7 +312,7 @@ export default function Catalog() {
                 setPage(1);
               }}
             >
-              Reset filters
+              {lang === 'es' ? 'Restablecer filtros' : 'Reset filters'}
             </button>
           </div>
         ) : (
@@ -296,14 +328,18 @@ export default function Catalog() {
                   <div className="plate-card-head">
                     <span className="plate-id mono">{entry.id}</span>
                     <span className="plate-type">
-                      {animated ? getSolverShortLabel(entry.solver.type) : 'Archival'}
+                      {animated
+                        ? getSolverShortLabel(entry.solver.type, lang)
+                        : lang === 'es'
+                          ? 'Archivo'
+                          : 'Archival'}
                     </span>
                   </div>
 
                   <MechanismThumbnail def={entry} paused={paused} />
 
                   <div className="plate-card-foot">
-                    <h2 className="plate-title">{cleanDisplayTitle(entry.title)}</h2>
+                    <h2 className="plate-title">{cleanDisplayTitle(entry.title, lang)}</h2>
                   </div>
                 </Link>
               );

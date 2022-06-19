@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Mechanism } from '../engine/Mechanism';
 import type { MechanismDefinition } from '../engine/types';
+import { useLang } from '../i18n';
 import { subscribeToTicker } from './ticker';
 import { computeViewport, renderMechanismElements } from './renderMechanismSvg';
 import { cleanExcerpt, formatFidelity } from '../utils/catalogHelpers';
@@ -11,6 +12,7 @@ interface MechanismThumbnailProps {
 }
 
 export default function MechanismThumbnail({ def, paused = false }: MechanismThumbnailProps) {
+  const { lang } = useLang();
   const [mech] = useState(() => new Mechanism(def));
   const [, setTick] = useState(0);
   const [isVisible, setIsVisible] = useState(true);
@@ -46,7 +48,7 @@ export default function MechanismThumbnail({ def, paused = false }: MechanismThu
   if (!hasVisuals) {
     return (
       <div className="plate-viewport plate-viewport--archival" ref={containerRef}>
-        <div className="archival-label">{formatFidelity(def.fidelity)}</div>
+        <div className="archival-label">{formatFidelity(def.fidelity, lang)}</div>
         <p className="archival-excerpt">{cleanExcerpt(def.source.originalDescription, 120)}</p>
       </div>
     );
@@ -60,7 +62,11 @@ export default function MechanismThumbnail({ def, paused = false }: MechanismThu
         viewBox="0 0 400 300"
         className="plate-svg"
         role="img"
-        aria-label={`Kinematic diagram of ${def.title}`}
+        aria-label={
+          lang === 'es'
+            ? `Diagrama cinemático de ${def.title}`
+            : `Kinematic diagram of ${def.title}`
+        }
       >
         {renderMechanismElements(mech, def, vp)}
       </svg>

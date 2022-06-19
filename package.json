@@ -1,7 +1,8 @@
 {
   "name": "motus-mechanici",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.4.0",
+  "description": "Solvers cinemáticos planos 2D y visor de catálogo para Mechanical Movements (1899) de Gardner D. Hiscox. / 2D planar kinematic solvers and catalog viewer for Gardner D. Hiscox's Mechanical Movements (1899).",
   "license": "CC0-1.0",
   "type": "module",
   "scripts": {
