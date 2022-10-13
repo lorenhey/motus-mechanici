@@ -1,10 +1,10 @@
-import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
+import { HashRouter, Routes, Route, Link } from 'react-router-dom';
 import Catalog from './pages/Catalog';
 import MechanismDetail from './pages/MechanismDetail';
 
 function App() {
   return (
-    <BrowserRouter basename={import.meta.env.BASE_URL}>
+    <HashRouter>
       <div className="min-h-screen bg-paper text-ink flex flex-col font-serif">
         <header className="border-b border-ink-light/20 py-6 px-8 flex justify-between items-center">
           <div>
@@ -27,7 +27,7 @@ function App() {
           <p>Based on Gardner D. Hiscox's 1899 publication.</p>
         </footer>
       </div>
-    </BrowserRouter>
+    </HashRouter>
   );
 }
 
