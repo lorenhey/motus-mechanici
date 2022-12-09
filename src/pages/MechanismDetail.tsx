@@ -99,7 +99,9 @@ export default function MechanismDetail() {
               </div>
               <div>
                 <dt>Degrees of freedom</dt>
-                <dd className="mono">{animated ? entry.degreesOfFreedom : '—'}</dd>
+                <dd className={animated && entry.degreesOfFreedom > 0 ? 'mono' : undefined}>
+                  {!animated ? '—' : entry.degreesOfFreedom > 0 ? entry.degreesOfFreedom : 'Unknown'}
+                </dd>
               </div>
               {entry.source.figureNumber && (
                 <div>

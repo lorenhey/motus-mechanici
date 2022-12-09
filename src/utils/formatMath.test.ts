@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import catalog from '../data/catalog.json';
 import { renderLatexNodes, substituteStatePlaceholders } from './formatMath';
+import { cleanDisplayTitle } from './catalogHelpers';
 import type { MechanismDefinition } from '../engine/types';
 
 const allMechanisms = catalog as unknown as MechanismDefinition[];
@@ -29,5 +30,11 @@ describe('formatMath', () => {
       expect(html, `Equation failed to parse cleanly: ${eq}`).not.toContain('\\');
       expect(html.length).toBeGreaterThan(10);
     }
+  });
+
+  it('normalizes all-caps OCR titles including leading punctuation', () => {
+    expect(cleanDisplayTitle('“AMERICAN” BOILER STOKER.')).toBe('“American” boiler stoker.');
+    expect(cleanDisplayTitle('THE  RESOLUTION  OF  SUS¬')).toBe('The resolution of sus…');
+    expect(cleanDisplayTitle('CAM')).toBe('CAM');
   });
 });
