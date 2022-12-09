@@ -1,53 +1,69 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Mechanism } from '../engine/Mechanism';
 import type { MechanismDefinition } from '../engine/types';
 import { subscribeToTicker } from './ticker';
-import { renderMechanismElements } from './renderMechanismSvg';
+import { computeViewport, renderMechanismElements } from './renderMechanismSvg';
+import { cleanExcerpt, formatFidelity } from '../utils/catalogHelpers';
 
 interface MechanismThumbnailProps {
   def: MechanismDefinition;
+  paused?: boolean;
 }
 
-export default function MechanismThumbnail({ def }: MechanismThumbnailProps) {
+export default function MechanismThumbnail({ def, paused = false }: MechanismThumbnailProps) {
   const [mech] = useState(() => new Mechanism(def));
   const [, setTick] = useState(0);
+  const [isVisible, setIsVisible] = useState(true);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const hasVisuals = Boolean(def.visuals && def.visuals.length > 0);
-  const isAnimated = hasVisuals && mech.state['theta'] !== undefined;
+  const isAnimated = hasVisuals && mech.driverKey !== null;
 
   useEffect(() => {
-    if (!isAnimated) return;
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) setIsVisible(entry.isIntersecting);
+      },
+      { rootMargin: '120px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!isAnimated || paused || !isVisible) return;
 
     return subscribeToTicker((dt) => {
-      mech.update('theta', mech.state['theta'] + dt * 2.5);
+      mech.advance(dt, 2.2);
       setTick((t) => (t + 1) % 10000);
     });
-  }, [isAnimated, mech]);
+  }, [isAnimated, paused, isVisible, mech]);
 
   if (!hasVisuals) {
     return (
-      <div className="w-full h-36 bg-paper/60 border-b border-ink-light/10 flex flex-col items-center justify-center text-ink-light/60 p-4">
-        <svg className="w-8 h-8 mb-1 stroke-current" fill="none" viewBox="0 0 24 24" strokeWidth="1.5">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25H12" />
-        </svg>
-        <span className="text-[11px] font-mono uppercase tracking-wider">Historical Diagram</span>
+      <div className="plate-viewport plate-viewport--archival" ref={containerRef}>
+        <div className="archival-label">{formatFidelity(def.fidelity)}</div>
+        <p className="archival-excerpt">{cleanExcerpt(def.source.originalDescription, 120)}</p>
       </div>
     );
   }
 
+  const vp = computeViewport(mech, def, 400, 300, 26);
+
   return (
-    <div className="w-full h-36 bg-white border-b border-ink-light/10 flex items-center justify-center overflow-hidden relative">
+    <div className="plate-viewport" ref={containerRef}>
       <svg
-        viewBox="0 0 400 400"
-        className="w-full h-full p-2 pointer-events-none select-none"
+        viewBox="0 0 400 300"
+        className="plate-svg"
+        role="img"
+        aria-label={`Kinematic diagram of ${def.title}`}
       >
-        {renderMechanismElements(mech, def)}
+        {renderMechanismElements(mech, def, vp)}
       </svg>
-      {isAnimated && (
-        <span className="absolute bottom-1 right-2 text-[9px] font-mono text-ink-light/40 uppercase tracking-widest pointer-events-none">
-          Live
-        </span>
-      )}
     </div>
   );
 }
