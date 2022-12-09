@@ -1,68 +1,72 @@
-# MOTUS MECHANICI
-**1800 mechanical movements brought back to motion.**
+# Motus Mechanici
 
-Gardner D. Hiscox published his mechanical dictionary, *"Mechanical Movements, Powers, Devices, and Appliances"*, in 1899. It served as a vital reference for inventors, students, and artisans, capturing the explosive mechanical ingenuity of the era in over a thousand detailed engravings.
+Computational kinematic reconstructions of the mechanical movements catalogued in Gardner D. Hiscox's *Mechanical Movements, Powers, Devices, and Appliances* (first edition 1899; sixteenth enlarged edition 1921).
 
-More than a century later, its machines move again.
+Live atlas: https://lorenhey.github.io/motus-mechanici/
 
-**Motus Mechanici** is not a static digitalization or a collection of simple GIFs. It is an interactive, computational, and historically documented atlas that reconstructs Hiscox's mechanisms as executable mathematical models. 
+## Scope and Coverage
 
-Each entry aims to present the original historical engraving alongside a geometrically rigorous, mathematically bound, and interactive kinematic simulation.
+Parsing the OCR text of Hiscox's 16th edition yields **1,476 unique catalogued entries** (sequential numbering stops around figure 1665, with occasional OCR sub-figures):
 
-## The Objective & State of the Project
+* **Catalogued entries**: 1,476
+* **Kinematically reconstructed (animated SVG models)**: 1,007
+* **Illustrative only (archival text / non-kinematic diagrams)**: 394
+* **Static assets (boilers, ropes, joints, bridges, cells, etc.)**: 75
 
-The final goal was the complete catalog of Hiscox's entries. Upon processing the raw OCR text, it was found that the historical document stops sequentially numbering around figure 1665, yielding a definitive corpus of **1476 unique mechanical descriptions**.
+Each animated plate runs directly in the browser on an underlying analytical kinematic solver. Selecting any plate opens the interactive sheet where parameters can be adjusted, motion can be paused and scrubbed by dragging the driving link, and the governing equations and live variable table update continuously.
 
-**This database has been completely processed.** Using a combination of custom kinematic solvers and heuristic language parsing algorithms, every single mechanism in the book has been categorized, mathematically parameterized, and linked to its governing equations.
+## Kinematic Solvers
 
-## Current Coverage (100% Complete)
+Entries with kinematic models are wired to twelve modular TypeScript solvers under `src/engine/solvers/`:
 
-* **Corpus**: 1476 / 1476 catalogued entries
-* **Fully Animated (Kinematically Reconstructed)**: 1007
-* **Diagrams (Illustrative Only)**: 394
-* **Non-Kinematic (Static Assets)**: 75
-
-When a user visits an animated mechanism, they don't just see *what* it does, but *why* it does it. The simulations are driven by underlying kinematic solvers. When you drag a crank or start the clock, the connecting rod reacts, the slider moves, and the governing equations update in real-time.
-
-## The Kinematic Engine
-
-Instead of writing 1007 separate animations, Motus Mechanici utilizes a custom physics and kinematics library. The heuristic pipeline evaluated the historical text of each entry and wired it to one of our modular mathematical solvers:
-
-* **Four-Bar Linkage** (`FOUR_BAR`) - For levers, parallel motions, and rockers.
-* **Crank-Slider** (`CRANK_SLIDER`) - For steam engines, pistons, and eccentric valves.
-* **Rotary & Direct** (`DIRECT`) - For water wheels, turbines, and propellers.
-* **Gears & Planetary** (`SIMPLE_GEAR`, `PLANETARY_GEAR`, `RACK_PINION`) - For transmissions.
-* **Pulleys & Belts** (`BELT_PULLEY`) - For hoists, blocks, tackles, and band drives.
-* **Cams & Yokes** (`CAM_FOLLOWER`, `SCOTCH_YOKE`) - For reciprocating timing systems.
-* **Screws & Worms** (`SCREW`) - For threading, presses, and worm drives.
-* **Escapements** (`ESCAPEMENT`) - For pendulum clockworks and timing ticks.
-* **Intermittent** (`INTERMITTENT`) - For Geneva drives and ratchets.
+* **Crank-Slider** (`CRANK_SLIDER`) — 236 plates
+* **Four-Bar Linkage** (`FOUR_BAR`) — 218 plates
+* **Spur & Meshing Gears** (`SIMPLE_GEAR`) — 209 plates
+* **Belt & Pulley** (`BELT_PULLEY`) — 122 plates
+* **Screw & Worm** (`SCREW`) — 56 plates
+* **Cam & Follower** (`CAM_FOLLOWER`) — 41 plates
+* **Intermittent & Ratchet** (`INTERMITTENT`) — 32 plates
+* **Scotch Yoke** (`SCOTCH_YOKE`) — 25 plates
+* **Rack & Pinion** (`RACK_PINION`) — 23 plates
+* **Escapements** (`ESCAPEMENT`) — 22 plates
+* **Direct Rotary** (`DIRECT`) — 22 plates
+* **Planetary Gear** (`PLANETARY_GEAR`) — 1 plate
 
 ## Fidelity Levels
 
-Hiscox's illustrations were often schematic, lacking exact dimensions or full geometric constraints. We do not invent precision where none exists. Every reconstruction is classified by its fidelity:
+Hiscox's engravings are schematic and rarely state exact dimensions. Every catalog entry records its reconstruction fidelity explicitly:
 
-* **EXACT**: Geometry and operation reconstructed with high confidence from the source or unequivocal historical documentation.
-* **KINEMATICALLY RECONSTRUCTED**: The kinematic principle is clear, but relative dimensions were chosen to produce a functional implementation.
-* **INTERPRETATIVE**: The illustration allows a probable mechanical interpretation, but significant uncertainties exist.
-* **ILLUSTRATIVE ONLY**: Abstract physics vectors, cross-sections, or insufficient info for a rigorous simulation. Explanatory rendering is provided.
-* **STATIC_ASSET**: True static entities (boilers, ropes, timber joints, bridges, batteries).
+* **EXACT**: Geometry and operation reconstructed with high confidence from unequivocal source dimensions.
+* **KINEMATICALLY_RECONSTRUCTED**: Kinematic principle is clear; representative proportions were selected for a functional model.
+* **INTERPRETATIVE**: Probable mechanical interpretation with remaining geometric uncertainty.
+* **ILLUSTRATIVE_ONLY**: Force diagrams, cross-sections, or insufficient kinematic information for simulation.
+* **STATIC_ASSET**: Non-moving structures and components.
 
 ## Architecture
 
-The project is built as a static site for maximum longevity and speed:
-* **React & Vite**: Fast, component-based UI.
-* **Custom Engine (TypeScript)**: The modular mathematical solvers described above.
-* **KaTeX**: For live, interactive mathematical equation rendering.
+Built as a static single-page application deployed to GitHub Pages:
 
-## Running Locally
+* **TypeScript Kinematic Engine** (`src/engine/`): Analytical solvers, parameter validation, and unit tests (`vitest`).
+* **React + Vite**: Static client bundle with hash-based routing (`HashRouter`) for reliable GitHub Pages navigation.
+* **Hand-written CSS & Native Math Formatting**: Zero CSS framework or font-pack runtime overhead; supports automatic System theme with manual Dark and Light black-and-white modes.
+
+## Local Development
 
 ```bash
 npm install
 npm run dev
 ```
 
-## License
+Tests, linting, and production build:
 
-The code for the Kinematic Engine and the React Application is licensed under the MIT License.
-The historical illustrations, texts, and original diagrams from Gardner D. Hiscox's work (1899 and subsequent early editions) are in the Public Domain.
+```bash
+npm test
+npm run lint
+npm run build
+```
+
+## Public Domain & Licensing
+
+* **Original work (`CC0-1.0`)**: All original code, kinematic solvers, tests, catalog processing scripts, styling, vector assets, and documentation in this repository are dedicated to the **Public Domain** under **CC0 1.0 Universal**. See [LICENSE](LICENSE) and https://creativecommons.org/publicdomain/zero/1.0/.
+* **Historical source material**: Gardner D. Hiscox's *Mechanical Movements, Powers, Devices, and Appliances* (1899 first edition; 1921 sixteenth edition; author died 1908) is in the **Public Domain**. Note that `hiscox.txt` is an OCR transcript of an Internet Archive scan of a 2007 Dover republication; any modern publisher frontmatter in its opening lines is third-party material excluded from the CC0 dedication.
+* **External dependencies**: Third-party packages installed via npm (`react`, `react-dom`, `react-router-dom`, and development tools listed in `package.json`) retain their original licenses.
